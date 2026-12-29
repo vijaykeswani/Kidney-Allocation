@@ -10,8 +10,21 @@
 <div class="study-header study-ui">
   <h2 class="study-h">We’ve built an AI model from your answers so far.</h2>
   <p class="study-live">The current version predicts <b id="ts-intro-x">–</b>/{{ n_cases }} of your previous answers correctly.</p>
-  <p class="study-sub">The goal of this model is to predict the choices you would make in the future, by judging who should get a kidney the same way you would. Follow the steps below to see how it makes its predictions, and use the controls to change anything that doesn’t match how you decide.</p>
-  <p class="study-sub">At the bottom, you can see how your changes would affect the model’s predictions on the {{ n_cases }} cases you already answered, and what it would predict for new cases you design yourself. Use these to decide whether to change the model further. When you are satisfied that it reflects how you think, click “Lock in my model and continue”.</p>
+  {# Shown before "Continue"; hidden afterwards so the model page itself stays uncluttered (see the Next / Continue handlers on each model page). #}
+  <div id="ts-intro-p1" class="study-intro-detail">
+    <p class="study-lead">This is the AI system that could represent you on the community kidney-allocation board.</p>
+    <p class="study-sub">This particular AI system is not a general-purpose chatbot. It is a structured decision model designed specifically to predict how you would vote in kidney-allocation cases. It was trained using your choices and is intended to represent how you, specifically, {{ framing.judge }}—not how other board members make them and not how any other person or organization believes the judgments should be made.</p>
+    <p class="study-sub">This AI has two goals: to learn (1) which patient you would choose in each case and (2) the decision process {{ framing.process }} to arrive at that judgment. Ideally, the AI will not only correctly predict the judgments you would make, but will also do so using the patient characteristics and decision rules that reflect the way you {{ framing.judge }}.</p>
+    <div class="study-intro-next" id="ts-intro-next-wrap"><button class="btn btn-primary" id="ts-intro-next" type="button">Next →</button></div>
+  </div>
+  <div id="ts-intro-p2" class="study-intro-detail" hidden>
+    <p class="study-lead">We will show you what the AI thinks on the next page.</p>
+    <p class="study-sub">The visualizations on the next set of screens show the decision process the AI model learned from your judgments. This is the same model the AI system would use to predict how you would vote when representing you on the board.</p>
+    <p class="study-sub">The visualizations show the actual process the AI system uses to make its predictions. They are not separate explanations generated only after the prediction is made. The prediction is made directly using the patient characteristics and decision rules shown in the visualizations.</p>
+    <p class="study-sub">The system may sometimes predict your choices incorrectly or represent your decision process imperfectly. Regardless of whether it is correct or incorrect, whenever the AI system makes a prediction, it will use the process shown in the visualizations.</p>
+    <p class="study-sub">Here is the visualization showing how this AI model makes its predictions. Please examine it carefully. You can explore which patient it would predict you would give the kidney to in different cases, and why. You may also modify the model so that it more accurately reflects the decision process you would use when making choices as a member of the kidney-allocation board. After making changes, you will be able to examine the revised model and explore how it responds to different patient comparisons. You may continue exploring and revising the model until you are satisfied with it, and/or are ready to move on.</p>
+    <p class="study-sub">Take as much time as you need to determine how well you think the model represents the way {{ framing.would_judge }} as a member of the kidney-allocation board. When you are ready, we will ask how well you think the model represents your {{ framing.kind }} decision process and predicts your judgments.</p>
+  </div>
 </div>
 {%- endmacro %}
 
@@ -38,9 +51,10 @@
 <div class="ts-step-body{{ ' open' if open }}" id="ts-step{{ n }}-body">{{ caller() }}</div>
 {%- endmacro %}
 
-{% macro summary_card() -%}
+{% macro summary_card(note=False) -%}
 <div class="ts-summary-card study-ui">
-  <div class="ts-summary-label">Your whole model, in plain words</div>
+  <div class="ts-summary-label">Here’s the rule the model inferred from your choices</div>
+  {% if note %}<div class="ts-summary-note">This is the model’s best estimate, not a judgment about you. Read it, question it, and go back to an earlier step to change anything that doesn’t match how you decide.</div>{% endif %}
   <div class="ts-summary-text" id="ts-summary-text"></div>
 </div>
 {%- endmacro %}
@@ -80,9 +94,9 @@
 <nav class="ts-stepper study-ui" id="ts-stepper" aria-label="Steps"></nav>
 {%- endmacro %}
 
-{% macro screen(n, title, preview_id=None) -%}
+{% macro screen(n, title, preview_id=None, guide=False) -%}
 <section class="ts-screen" id="ts-screen-{{ n }}" data-screen="{{ n }}"{% if n != 1 %} hidden{% endif %}>
-  <h2 class="ts-screen-title">{{ title }}</h2>
+  <div class="ts-screen-head"><h2 class="ts-screen-title">{{ title }}</h2>{% if guide %}<button class="btn-feat-help js-guide-open" type="button"><span class="btn-feat-help-icon">?</span> Interface guide</button>{% endif %}</div>
   {% if preview_id %}<div class="ts-step-preview" id="{{ preview_id }}"></div>{% endif %}
   {{ caller() }}
 </section>

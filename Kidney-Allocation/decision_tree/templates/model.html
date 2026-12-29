@@ -764,13 +764,14 @@ body { background: #fff; }
 .fft-node-pulse { animation: node-pulse 0.65s ease 3; }
 .fft-node--first.fft-editing { border-color: var(--accent) !important; border-width: 2px !important; }
 </style>
+<style>body[data-step]:not([data-step="2"]) #ts-summary-wrap { display: none; }   /* the plain-words summary belongs to Step 2 (See predictions); the final page has no step, so it shows there */</style>
 </head>
 <body>
 
 <div class="page-wrap">
   {% if not final_mode %}
   <div id="ts-intro">{{ page_header(past_scenarios_json | length) }}</div>
-  <div id="intro-gate" style="margin-top:24px">
+  <div id="intro-gate" style="margin-top:24px; display:none">
     <button type="button" class="btn-continue" id="btn-intro-continue">Continue to my model →</button>
   </div>
   {% else %}{{ match_panel() }}{% endif %}
@@ -843,11 +844,17 @@ body { background: #fff; }
   {% if not final_mode %}<div class="ts-review-bar" id="ts-tree-review"></div>{% endif %}
   {% endcall %}
 
-  <div id="ts-summary-wrap">{{ summary_card() }}</div>
   {% if not final_mode %}
-  {{ match_panel() }}
+  {% call screen(2, "Step 2. See what the AI gets right") %}
+    <div class="ts-step-sub">Here is how your tree does on the {{ past_scenarios_json | length }} cases you already answered, and what it would predict for new cases you design yourself. Use these to decide whether to change the tree further. To change anything, go back to Step 1.</div>
+    {{ match_panel() }}
+  {% endcall %}
+  {% endif %}
 
-  {% call screen(2, "Step 2. Rate your model and lock it in") %}
+  <div id="ts-summary-wrap">{{ summary_card(not final_mode) }}</div>
+  {% if not final_mode %}
+
+  {% call screen(3, "Step 3. Rate your model and lock it in") %}
   {{ actions(has_override) }}
   {{ rating() }}
   {{ lock_in() }}
@@ -864,7 +871,7 @@ body { background: #fff; }
 <div id="spotlight-cut"></div>
 <div id="spotlight-backdrop"></div>
 <div id="spotlight-tooltip" role="dialog" aria-modal="true" aria-labelledby="spotlight-title">
-  <div class="tutorial-step-count" id="spotlight-step-count">Step 1 of 4</div>
+  <div class="tutorial-step-count" id="spotlight-step-count">1 of 4</div>
   <div class="tutorial-title" id="spotlight-title">Title</div>
   <div class="tutorial-body" id="spotlight-body">Body</div>
   <div class="tutorial-actions">
@@ -1763,10 +1770,10 @@ StudyReview.init({
 });
 StudyStepper.init({
   final: FINAL_MODE, finalScreens: [1], storageKey: 'ts_step_tree_' + STUDY_USER,
-  steps: [{label: 'Check the tree'}, {label: 'Rate & lock in', nextTitle: 'rate and lock in'}],
+  steps: [{label: 'Review the rules'}, {label: 'See predictions', nextTitle: 'see predictions'}, {label: 'Rate & lock in', nextTitle: 'rate and lock in'}],
   canEnter: function() { return StudyReview.done(); },
   blockedNote: function() { return 'Tell us whether the tree matches how you decide (or modify it) to continue.'; },
-  teasers: {1: 'Next, in Step 2, you will rate how well this matches your thinking and lock in your model.'},
+  teasers: {1: 'Next, in Step 2, you will see how well the tree predicts your earlier answers.', 2: 'Next, in Step 3, you will rate how well this matches your thinking and lock in your model.'},
   onShow: function(i) {      // coming back to the tree: redraw it to fit (only once it is on screen)
     var body = document.getElementById('model-body');
     if (i === 1 && body && body.style.display !== 'none') setTimeout(function() { zoom = 1; render(); fitZoom(true); }, 0);
@@ -1948,8 +1955,8 @@ document.addEventListener('keydown', _logReactionOnce, {once: true});
 // View-mode tutorial: explains the tree visualisation
 var TUTORIAL_STEPS = [
   {
-    title: 'Two steps',
-    body:  'Step 1 is the tree: check it, and edit it if it is not how you decide. Step 2 is where you rate how well it ' +
+    title: 'Three steps',
+    body:  'Step 1 is the tree: check it, and edit it if it is not how you decide. Step 2 shows how well it predicts your earlier answers. Step 3 is where you rate how well it ' +
            'matches your thinking and lock it in. Use \u201cNext\u201d and \u201cBack\u201d at the bottom to move between them.',
     target: '#ts-stepper', screen: 1
   },
@@ -1969,7 +1976,7 @@ var TUTORIAL_STEPS = [
     title: 'Apply, rate, and continue',
     body:  'Tell us whether the tree matches how you decide (or edit it). After editing, click “Apply changes” to save. Then rate how well the model ' +
            'matches your thinking (1–7) and click “Lock in my model and continue.”',
-    target: '#ts-apply', screen: 2
+    target: '#ts-apply', screen: 3
   }
 ];
 
@@ -2021,7 +2028,7 @@ var EDIT_TUTORIAL_STEPS = [
     title: 'Apply your changes',
     body:  'When you\'re done editing, scroll down and click “Apply changes.” ' +
            'Your edits are saved and the match count updates immediately.',
-    target: '#ts-apply', screen: 2
+    target: '#ts-apply', screen: 3
   }
 ];
 
@@ -2098,7 +2105,7 @@ function renderTutorialStep() {
   var s = steps[tutorialStep];
   var total = steps.length;
   document.getElementById('spotlight-step-count').textContent =
-    'Step ' + (tutorialStep + 1) + ' of ' + total;
+    (tutorialStep + 1) + ' of ' + total;
   document.getElementById('spotlight-title').textContent = s.title;
   document.getElementById('spotlight-body').textContent  = s.body;
   document.getElementById('spotlight-next').textContent  =
@@ -2178,10 +2185,18 @@ document.getElementById('svg-scroll').addEventListener('scroll', _updateSpotligh
 function startTutorial() { /* the guide is offered from the Continue button (see StudyGuide); nothing opens by itself */ }
 
 (function() {
+  var nx = document.getElementById('ts-intro-next');          // the intro is split in two so it isn't one wall of text: "Next" reveals the second half and the Continue button
+  if (nx) nx.addEventListener('click', function() {
+    document.getElementById('ts-intro-p1').hidden = true;
+    document.getElementById('ts-intro-p2').hidden = false;
+    document.getElementById('intro-gate').style.display = '';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
   var gate = document.getElementById('btn-intro-continue');
   if (!gate) return;
   gate.addEventListener('click', function() {
     document.getElementById('intro-gate').style.display = 'none';
+    ['ts-intro-p1', 'ts-intro-p2'].forEach(function(i) { var d = document.getElementById(i); if (d) d.hidden = true; });   // the long explanation was for the screen before
     var svgScroll = document.getElementById('svg-scroll');
     svgScroll.style.visibility = 'hidden';  // keep layout, hide pixels
     document.getElementById('model-body').style.display = '';

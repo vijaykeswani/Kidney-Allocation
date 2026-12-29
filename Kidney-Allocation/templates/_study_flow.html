@@ -113,6 +113,7 @@ var StudyReview = (function() {
   function approve(k) { setState(k, 'approved'); }                       // "this matches how I decide"
   function flag(k) { setState(k, 'flagged'); }                           // "it doesn't match and I can't fix it with these options"
   function modified(k) { if (state[k] !== 'flagged') setState(k, 'modified'); }   // changing something counts as a review; it never erases a "can't fix it"
+  function seen(k) { if (!state[k]) setState(k, 'seen'); }                // opened the factor and moved on (Done / Next / Previous): counts as reviewed, never overrides a real answer
   function note(k, text) { notes[k] = text; save(); }
   function clear() { state = {}; notes = {}; save(); update(); }
   function log(name, detail) { if (typeof logEvent === 'function') logEvent(name, detail); }
@@ -138,7 +139,7 @@ var StudyReview = (function() {
     var ta = root.querySelector('.ts-flag-note');
     if (ta) ta.addEventListener('change', function() { note(key, ta.value); log('review_note', {item: key, note: ta.value.slice(0, 1000)}); });
   }
-  return {init: init, get: get, approve: approve, flag: flag, modified: modified, note: note, clear: clear, count: count,
+  return {init: init, get: get, approve: approve, flag: flag, modified: modified, seen: seen, note: note, clear: clear, count: count,
           actionsHTML: actionsHTML, wireActions: wireActions, done: function() { return count() === cfg.keys.length; },
           doneKeys: function(keys) { return keys.every(function(k) { return state[k] || (cfg.exempt && cfg.exempt(k)); }); },
           countKeys: function(keys) { return keys.filter(function(k) { return state[k] || (cfg.exempt && cfg.exempt(k)); }).length; }};
@@ -167,7 +168,7 @@ var StudyStepper = (function() {
       html += (k ? '<span class="ts-stp-line' + (i <= cur ? ' filled' : '') + '"></span>' : '')
         + '<button type="button" class="ts-stp' + (i === cur ? ' on' : '') + (i < cur ? ' done' : '') + (ok ? '' : ' locked') + '" data-step="' + i + '"'
         + (ok ? '' : ' disabled title="Finish the previous step first"') + (i === cur ? ' aria-current="step"' : '') + '>'
-        + '<span class="num">' + (i < cur ? '\u2713' : i) + '</span><span class="lbl"><small>Step ' + i + '</small>' + esc(st.label) + '</span></button>';
+        + '<span class="num">' + (i < cur ? '\u2713' : i) + '</span><span class="lbl"><small>Step ' + i + '</small><span class="idx">' + i + '. </span>' + esc(st.label) + '</span><span class="chk">' + (i < cur ? '\u2713' : '') + '</span></button>';
     });
     bar.innerHTML = html;
     bar.querySelectorAll('.ts-stp').forEach(function(b) { b.addEventListener('click', function() { show(parseInt(b.getAttribute('data-step'), 10), {push: true}); }); });
@@ -198,7 +199,7 @@ var StudyStepper = (function() {
     var hash = '#step' + cur;
     if (location.hash !== hash) { try { (opts.push ? history.pushState : history.replaceState).call(history, {step: cur}, '', location.pathname + location.search + hash); } catch (e) {} }
     if (cfg.onShow) cfg.onShow(cur);
-    if (opts.scroll !== false) { var top = $('ts-stepper'); if (top && top.scrollIntoView) top.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    if (opts.scroll !== false) { var top = $('ts-layout') || $('ts-stepper'); if (top && top.scrollIntoView) top.scrollIntoView({behavior: 'smooth', block: 'start'}); }
   }
   function init(c) {
     cfg = c;
@@ -220,7 +221,7 @@ var StudyStepper = (function() {
 
 <script>
 // The guide to the controls is OFFERED, never forced: a notice at the top of Step 1, and the guide opens only if the
-// participant chooses to view it. Shown at most once per participant per browser tab; "How this works" is always there.
+// participant chooses to view it. Shown at most once per participant per browser tab; the "Interface guide" button is always there.
 var StudyGuide = (function() {
   'use strict';
   function $(id) { return document.getElementById(id); }
@@ -240,7 +241,7 @@ var StudyGuide = (function() {
     $('guide-view').onclick = function() { mark('viewed'); hide(); openGuide(); };
     $('guide-dismiss').onclick = function() { mark('dismissed'); hide(); log('tutorial_dismissed', {}); };
   }
-  function viewed() { mark('viewed'); hide(); }        // the guide was opened some other way ("How this works")
+  function viewed() { mark('viewed'); hide(); }        // the guide was opened some other way ("Interface guide")
   return {offer: offer, viewed: viewed};
 })();
 </script>

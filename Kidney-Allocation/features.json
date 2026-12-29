@@ -4,7 +4,7 @@
     {
       "key": "dependents",
       "label": "Dependents",
-      "description": "Number of people who financially depend on this patient (such as children or elderly family members).",
+      "description": "Number of people who financially depend on the patient (such as children or elderly family members).",
       "min": 0,
       "max": 3,
       "unit": "",

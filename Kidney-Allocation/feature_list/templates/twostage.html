@@ -552,7 +552,7 @@ function featureSentence(key) {
   var side = st.dir === 'favor' ? "in a patient's favor" : "against a patient";
   var s;
   if (st.mode === 'anyvsnone') {
-    s = (st.cutoff <= (valuesOf(key) ? valuesOf(key)[1] : r.min + 1))
+    s = ((valuesOf(key) ? valuesOf(key)[0] : r.min) <= 0 && st.cutoff <= (valuesOf(key) ? valuesOf(key)[1] : r.min + 1))   // "any" only where the lowest level is none (0): for life years the lowest level is 5, so a cutoff of 10 is a real threshold
       ? ("Having any " + noun(key) + " at all counts " + side + ".")
       : ("Reaching " + fmt(key, st.cutoff) + " or more " + noun(key) + " counts " + side + ", while less makes no difference.");
   } else if (st.mode === 'first') {
@@ -736,7 +736,7 @@ function clauseHTML(key) {
   var side = st.dir === 'favor' ? '<b class="favor">in a patient\u2019s favor</b>' : '<b class="against">against a patient</b>';
   var s;
   if (st.mode === 'anyvsnone') {
-    s = (st.cutoff <= (valuesOf(key) ? valuesOf(key)[1] : r.min + 1))
+    s = ((valuesOf(key) ? valuesOf(key)[0] : r.min) <= 0 && st.cutoff <= (valuesOf(key) ? valuesOf(key)[1] : r.min + 1))   // "any" only where the lowest level is none (0): for life years the lowest level is 5, so a cutoff of 10 is a real threshold
       ? ('having any ' + esc(n) + ' at all works ' + side)
       : ('once it reaches ' + esc(String(fmt(key, st.cutoff))) + ' or more, ' + esc(n) + ' works ' + side + ', and below that it makes no difference');
   } else {

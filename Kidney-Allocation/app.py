@@ -77,6 +77,7 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin")
 # the rotation counter). Leave it OFF for the real study, so nobody can choose their own condition.
 ALLOW_MODEL_CHOICE = 1
 # os.environ.get("ALLOW_MODEL_CHOICE", "").strip().lower() in ("1", "true", "yes", "on")
+import study_text
 MODEL_CHOICES = [("fft", "Decision tree"), ("twostage_v2", "Two-stage v2"), ("twostage_v3", "Two-stage v3 (with first check)"), ("control", "Control")]
 
 
@@ -97,6 +98,7 @@ def _admin_required(f):
 db.init_db(FEATURES)
 
 app = Flask(__name__)
+app.jinja_env.globals["framing"] = study_text.FRAMING     # wording that differs between study iterations (see study_text.py)
 app.secret_key = os.environ["FLASK_SECRET_KEY"]
 app.register_blueprint(decision_tree.bp)
 app.register_blueprint(feature_list.bp)
@@ -316,7 +318,7 @@ def _new_participant_id():
 def _intro_context(default_name=None, preselected_model=None, error=None):
     return dict(
         features=FEATURES, descriptions=PARAM_DESCRIPTIONS, feature_labels=FEATURE_LABELS,
-        value_suffix=features.value_suffixes(), example=EXAMPLE_PAIR, n_pairs=PART1_N,
+        value_suffix=features.value_suffixes(), example=EXAMPLE_PAIR, n_pairs=PART1_N, n_part2=PART2_N,
         default_name=default_name if default_name is not None else _new_participant_id(),
         preselected_model=preselected_model, error=error,
         allow_model_choice=ALLOW_MODEL_CHOICE, model_choices=MODEL_CHOICES,

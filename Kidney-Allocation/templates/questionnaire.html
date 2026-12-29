@@ -12,7 +12,7 @@
 {% endif %}
 <div class="spacer-16"></div>
 
-<div class="scenario-grid">
+<div class="scenario-grid q-in" id="q-grid">
   <div class="patient-card a">
     <div class="patient-label a">Patient A</div>
     {% for p in features %}
@@ -44,4 +44,36 @@
     <button type="submit" class="btn btn-primary btn-block">Choose Patient B</button>
   </form>
 </div>
+
+<style>
+/* A clear beat between one choice and the next, so a quick second click can't land on the new scenario by accident. */
+@keyframes q-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.q-in { animation: q-in .45s ease both; }
+.q-out { opacity: .25; transition: opacity .4s ease; }
+.btn-row .btn[disabled] { opacity: .5; cursor: default; }
+.btn-row .btn.q-chosen { opacity: 1; background: var(--success, #15803d); border-color: var(--success, #15803d); }
+@media (prefers-reduced-motion: reduce) { .q-in { animation: none; } .q-out { transition: none; } }
+</style>
+<script>
+(function() {
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.btn-row button'));
+  var forms = Array.prototype.slice.call(document.querySelectorAll('.btn-row form'));
+  var busy = true;                                    // the buttons wake up shortly after the new scenario appears
+  buttons.forEach(function(b) { b.disabled = true; });
+  setTimeout(function() { busy = false; buttons.forEach(function(b) { b.disabled = false; }); }, 700);
+  window.addEventListener('pageshow', function(e) { if (e.persisted) { busy = false; buttons.forEach(function(b) { b.disabled = false; b.classList.remove('q-chosen'); }); } });
+  forms.forEach(function(f) {
+    f.addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (busy) return;                               // a second click (or a click during the pause) does nothing
+      busy = true;
+      var chosen = f.querySelector('button');
+      buttons.forEach(function(b) { b.disabled = true; });
+      chosen.classList.add('q-chosen'); chosen.textContent = 'Choice recorded \u2713';
+      var g = document.getElementById('q-grid'); if (g) g.classList.add('q-out');
+      setTimeout(function() { HTMLFormElement.prototype.submit.call(f); }, 450);
+    });
+  });
+})();
+</script>
 {% endblock %}

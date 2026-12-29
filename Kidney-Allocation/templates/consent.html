@@ -1,16 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Research Participation Consent{% endblock %}
-{# Institute shown in the Purpose paragraph. Left empty for now; set it (e.g. "IIT Delhi") to show it. #}
-{% set institute = "IIT Delhi" %}
 {% block content %}
 <h1>Key Information</h1>
 <div class="spacer-20"></div>
 
 <div class="content-card">
   <p><strong>Purpose</strong></p>
-  <p>This research study is being conducted by {% if institute %}researchers at {{ institute }}{% else %}a team of researchers{% endif %}. We are interested in your
-  opinions about, and experiences with, the allocation of medical resources. Your opinions and answers may inform the design of
-  Artificial Intelligence (AI) systems that help humans make these types of decisions.</p>
+  <p>This research study is being conducted by researchers at Duke University. We are interested in your opinions about, and
+  experiences with the allocation of medical resources. Your opinions and answers may inform the design of Artificial
+  Intelligence (AI) systems that aim to help humans make these types of decisions.</p>
 
   <hr>
 
@@ -19,9 +17,9 @@
   <ol class="consent-list">
     <li>answer questions about yourself or other people</li>
     <li>answer questions about scenarios involving the use of AI</li>
-    <li>share your opinions about how medical resources ought to be allocated.</li>
+    <li>share your opinions about how medical resources ought to be allocated</li>
   </ol>
-  <p>We anticipate that the full experiment will take you approximately 20-30 minutes or less to complete.</p>
+  <p>We anticipate that the full experiment will take you approximately 30 minutes or less to complete.</p>
 
   <hr>
 
@@ -32,15 +30,33 @@
   <hr>
 
   <p><strong>Confidentiality</strong></p>
-  <p>We will not have access to any aspects of your personal information, such as your name or address, other than what you
-  voluntarily contribute through your participation. De-identified information collected in this study may be used for internal
-  research purposes.</p>
+  <p>Prolific only provides the study team with information about your Prolific screening questions and your past Prolific
+  performance. We will not have access to additional aspects of your personal information, such as your name or address, other
+  than what you voluntarily contribute through your participation. De-identified information collected in this study may be made
+  public or used for future research purposes.</p>
 
   <hr>
 
   <p><strong>Risks and benefits</strong></p>
   <p>It is possible that you might feel some discomfort upon reading or thinking about the stimuli in this study. There are no
   benefits to participating in this study.</p>
+
+  <hr>
+
+  <p><strong>Compensation</strong></p>
+  <p>You will be compensated $6.00 USD. Incomplete surveys, answers that don’t follow instructions, attention check failures
+  (in accordance with Prolific’s policy <a href="https://researcher-help.prolific.com/en/article/fb63bb" target="_blank" rel="noopener">here</a>),
+  and inconsistency with or misrepresentation of your Prolific pre-screening responses (in accordance with Prolific’s policy
+  <a href="https://researcher-help.prolific.com/en/article/e32607" target="_blank" rel="noopener">here</a>) may disqualify you
+  from receiving full compensation.</p>
+
+  <hr>
+
+  <p><strong>Your questions</strong></p>
+  <p>If you have any questions about this survey, please contact Jana Schaich Borg at
+  <a href="mailto:js524@duke.edu">js524@duke.edu</a>. If you have questions about your rights as a subject in this research
+  study, you can also contact Duke University’s Campus Institutional Review Board at
+  <a href="mailto:campusirb@duke.edu">campusirb@duke.edu</a> or by phone at 919-684-3030 referencing protocol 2017-1344.</p>
 </div>
 
 <div class="spacer-24"></div>

@@ -469,7 +469,9 @@ def feature_sentence(model, key):
         return f"You don't take {noun} into account."
     side = "in a patient's favor" if st["dir"] == "favor" else "against a patient"
     if st["mode"] == "anyvsnone":
-        if st["cutoff"] <= (_levels(key)[1] if len(_levels(key)) > 1 else _levels(key)[0]):
+        lv = _levels(key)
+        # "any at all" only fits a factor whose lowest level is none (0); for life years the lowest level is 5, so a cutoff of 10 is a real threshold
+        if lv[0] <= 0 and st["cutoff"] <= (lv[1] if len(lv) > 1 else lv[0]):
             s = f"Having any {noun} at all counts {side}."
         else:
             s = f"Reaching {features.fmt_value(key, st['cutoff'])} or more {noun} counts {side}, while less makes no difference."

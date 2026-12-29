@@ -2,15 +2,14 @@
 End-of-study questionnaire, defined as data so the template stays generic and
 wording lives in one place.
 
-Wording choice to confirm: the brief offered three phrasings for the
-"decision process" language ([your own / you want to use / you think you
-should use]); this uses "you want to use" / "you want to make" throughout.
-Change DP_* below to switch it everywhere at once.
+The "decision process" wording follows the study iteration: set STUDY_FRAMING
+(make / want / should, see study_text.py) and every phrase below switches together.
 """
 
-DP_PROCESS = "you want to use"          # "the process [you want to use] to make decisions"
-DP_PROCESS_NOUN = "the decision process you want to use"
-DP_CHOICE = "you want to make"          # "confidence in what choice [you want to make]"
+from study_text import FRAMING          # the wording is chosen once, by STUDY_FRAMING (see study_text.py)
+DP_PROCESS = FRAMING["process"]          # "the process [you want to use] to make decisions"
+DP_PROCESS_NOUN = "the decision process " + FRAMING["process"]
+DP_CHOICE = FRAMING["choice"]            # "confidence in what choice [you want to make]"
 
 LIKERT7_SIMILAR = ("Not at all similar", "Completely similar")
 LIKERT7_TRUST = ("Not at all", "Completely")

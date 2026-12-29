@@ -37,7 +37,7 @@ check(tm.predict_prob(model(4), A, B) > tm.predict_prob(model(3), A, B) > tm.pre
 c = a.app.test_client(); db.set_rotation_override("twostage_v2"); c.post("/start", data={"username": "scale_user", "model_type": "twostage_v2"})
 for _ in range(20): c.post("/questionnaire/1/answer", data={"choice": random.choice("AB")})
 html = c.get("/results").data.decode()
-for needle in ("'a great deal'", 'max="4"', "of 4</span>", "AMP = [0, 1.0, 2.0, 3.0, 4.0]", "<small>a great deal</small>"):
+for needle in ("'a great deal'", 'max="4"', "of 4</span>", "AMP = [0, 1.0, 2.0, 3.0, 4.0]", "data-tick=\"' + t[0]"):
     check(needle in html, f"the page is missing {needle!r}")
 check("ampFor(model.features[k].matters) / 3" not in html, "no leftover /3 scaling")
 js = re.search(r"function ampFor\(matters\) \{.*?\n\}\n", html, re.S).group(0)

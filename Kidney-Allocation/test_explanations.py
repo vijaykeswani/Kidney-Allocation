@@ -70,25 +70,29 @@ for t in trees:
 print(f"tree: {len(tree_cases)} cases over {len(trees)} trees prepared with the tree's own predict() as ground truth")
 
 # ---- two-stage cases for the JS check
-def rand_model():
+def rand_model(allow_gate=True):
     m = {"aggregation": random.choice(["weighted", "tally", "prominent"]), "features": {}}
     for k in KEYS:
         other = random.choice([x for x in KEYS if x != k])
         m["features"][k] = {"matters": random.choice([0, 1, 1.5, 2, 2.7, 3, 3.6, 4]), "dir": random.choice(["favor", "against"]),
                             "mode": random.choice(["steady", "first", "last", "anyvsnone"]), "cutoff": float(random.choice(VALS[k][1:])),
                             "cond": {"on": random.random() < .3, "when": other, "test": random.choice(["zero", "nonzero", "atleast"]), "n": random.choice([1, 2])}}
-    if random.random() < .5:           # sometimes the participant has switched on "check one factor first"
+    if allow_gate and random.random() < .5:           # sometimes the participant has switched on "check one factor first"
         gk = random.choice(KEYS); diffs = sorted({abs(x - y) for x in VALS[gk] for y in VALS[gk] if x != y})
         m["gate"] = {"on": True, "feature": gk, "threshold": float(random.choice(diffs)), "dir": random.choice(["higher", "lower"])}
     return m
 
 
-ts_cases = []
-for _ in range(120):
-    m = rand_model()
-    for _ in range(4):
-        pa, pb = patient(), patient()
-        ts_cases.append({"model": m, "A": pa, "B": pb, "choice": random.choice("AB"), "py_winner": "A" if ts.predict(m, pa, pb) == 1 else "B"})
+def make_cases(allow_gate):
+    out = []
+    for _ in range(120):
+        m = rand_model(allow_gate)
+        for _ in range(4):
+            pa, pb = patient(), patient()
+            out.append({"model": m, "A": pa, "B": pb, "choice": random.choice("AB"), "py_winner": "A" if ts.predict(m, pa, pb) == 1 else "B"})
+    return out
+ts_cases = make_cases(True)          # v3: may include the "check one factor first" rule
+ts_cases_v2 = make_cases(False)      # v2: has no such rule
 
 # ---- JS parity (optional: needs node + jsdom)
 node = shutil.which("node")
@@ -109,11 +113,13 @@ if have_jsdom:
         html = c.get("/results").data.decode()
         html = re.sub(r'<script src="[^"]*fft_tree\.js[^"]*"></script>', lambda m: "<script>" + static_js + "</script>", html)
         pages[name] = os.path.join(tmp, name + ".html"); open(pages[name], "w").write(html)
-    cases_path = os.path.join(tmp, "cases.json"); json.dump({"ts": ts_cases, "tree": tree_cases}, open(cases_path, "w"))
-    r = subprocess.run([node, os.path.join(ROOT, "tests_js", "explain_parity.js"), cases_path, pages["ts"], pages["tree"]], capture_output=True, text=True, env=env)
-    print("\n".join(l for l in r.stdout.splitlines() if l.strip()))
-    if r.returncode != 0:
-        failures.append("JavaScript explanations failed the parity / consistency check (see output above)")
+    for label, key, cases in (("v2", "ts", ts_cases_v2), ("v3", "ts3", ts_cases)):
+        cases_path = os.path.join(tmp, "cases_" + label + ".json"); json.dump({"ts": cases, "tree": tree_cases}, open(cases_path, "w"))
+        r = subprocess.run([node, os.path.join(ROOT, "tests_js", "explain_parity.js"), cases_path, pages[key], pages["tree"]], capture_output=True, text=True, env=env)
+        print("-- two-stage " + label + " page --")
+        print("\n".join(l for l in r.stdout.splitlines() if l.strip()))
+        if r.returncode != 0:
+            failures.append("JavaScript explanations failed the parity / consistency check on the " + label + " page (see output above)")
 else:
     print("SKIPPED the JavaScript parity check: node and/or jsdom not found (npm i jsdom, or set NODE_PATH).")
 

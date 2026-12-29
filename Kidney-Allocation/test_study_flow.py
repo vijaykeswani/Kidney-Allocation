@@ -67,8 +67,19 @@ def run(arm, name, edit=True, direct_part2=False):
     else:
         r = c.get("/results"); check(r.status_code == 200, f"{arm}: /results")
         body_html = r.data.decode()
-        check("The goal of this model is to predict the choices you would make in the future" in body_html and "click “Lock in my model and continue”" in body_html and "of your previous answers correctly" in body_html, f"{arm}: the view/edit page needs the full introduction")
-        check(body_html.index('id="ts-match-panel"') > body_html.index('id="ts-summary-text"'), f"{arm}: the match panel belongs at the bottom, because the introduction says so")
+        check("of your previous answers correctly" in body_html and "This particular AI system is not a general-purpose chatbot" in body_html and "The visualizations show the actual process the AI system uses to make its predictions" in body_html and 'id="ts-intro-p1"' in body_html and 'id="ts-intro-p2"' in body_html and 'id="ts-intro-next"' in body_html, f"{arm}: the screen before the model needs the approved introduction")
+        check("The goal of this model is to predict the choices you would make in the future" not in body_html, f"{arm}: the old paragraphs were moved to the screen before and must not be repeated at the top of the model page")
+        if kind == "twostage":      # the original (v1) layout keeps its card at the bottom
+            check(body_html.index('id="ts-match-panel"') > body_html.index('id="ts-summary-text"'), f"{arm}: v1 keeps the match panel below the summary")
+        else:
+            check(body_html.count('id="ts-match-panel"') == 1 and body_html.index('id="ts-match-panel"') < body_html.index('id="ts-summary-text"'), f"{arm}: the 'how your model performs' card appears once, in the See-predictions step, before the rule the model inferred")
+            _scr = 'id="ts-screen-3" data-screen="3" hidden>' if arm != "fft" else 'id="ts-screen-2" data-screen="2" hidden>'
+            _nxt = 'id="ts-screen-4"' if arm != "fft" else 'id="ts-screen-3"'
+            check(_scr in body_html and body_html.index(_scr) < body_html.index('id="ts-match-panel"') < body_html.index(_nxt), f"{arm}: the match card must sit inside the See-predictions step")
+            if arm != "fft":
+                check('id="ts-side"' in body_html and 'class="ts-layout"' in body_html and body_html.index('id="ts-side"') < body_html.index('id="ts-stepper"') < body_html.index('id="ts-main-content"'), f"{arm}: the four steps belong in a navigation pane beside the content")
+                check("Review or Edit" in body_html and "You currently take into account" not in body_html.split("function renderStepPreviews")[0] and "ts-step1-preview" not in body_html, f"{arm}: factor rows say Review or Edit, and the Step 1 'you currently take into account' line is gone")
+            check("Here’s the rule the model inferred from your choices" in body_html, f"{arm}: the summary is framed as an inferred rule")
         check("Advanced settings" not in body_html, f"{arm}: no 'Advanced settings' toggle")
         check('id="ts-lock-gate"' in body_html and "REQUIRE_REVIEW = true" in body_html and "StudyReview.init(" in body_html, f"{arm}: lock-in must be gated on the participant having reviewed the model")
         check("The current version predicts" in body_html and 'id="ts-intro-x"' in body_html, f"{arm}: the intro needs its live 'predicts X/N correctly' line")
@@ -83,8 +94,11 @@ def run(arm, name, edit=True, direct_part2=False):
             check('id="ts-screen-1" data-screen="1">' in body_html, f"{arm}: Step 1 must be showing on arrival, so the model is visible without clicking")
             check('id="ts-screen-2" data-screen="2" hidden>' in body_html, f"{arm}: the later screens start hidden")
         if kind in ("twostage_v2", "twostage_v3"):
-            check('id="ts-feat-list"' in body_html and 'id="ts-review-progress"' in body_html and 'id="fp-backdrop"' in body_html and 'id="ts-screen-3" data-screen="3" hidden>' in body_html,
-                  f"{arm}: v2 needs the factor list, its review progress, the factor overlay, and a Step 3 screen")
+            check('id="ts-feat-list"' in body_html and 'id="fp-backdrop"' in body_html and 'id="ts-screen-3" data-screen="3" hidden>' in body_html and 'id="ts-screen-4" data-screen="4" hidden>' in body_html,
+                  f"{arm}: the feature-list pages need the factor list, the factor overlay, and four steps")
+            check('id="ts-review-progress"' not in body_html, f"{arm}: the Step 1 progress bar was removed (the red note at the bottom says the same)")
+            check("flat = no impact on judgment" in body_html and "Interface guide" in body_html and "How this works" not in body_html, f"{arm}: legend wording and the Interface guide button")
+            check(all(x in body_html for x in ("Weigh each factor", "Combine them", "See predictions", "Rate &amp; lock in", "Step 3. See what the AI gets right", "Step 4. Rate your model and lock it in")) or all(x in body_html for x in ("Weigh each factor", "Combine them", "See predictions", "Rate & lock in")), f"{arm}: the four step labels")
             if kind == "twostage_v3":
               check('id="ts-gate"' in body_html and "var FIRST_CHECK = true" in body_html and "function renderGate(" in body_html, f"{arm}: the optional first-check question must be in Step 2")
               check(".ts-gate-sentence select.rule-sel" in body_html and "appearance: none" in body_html, f"{arm}: the first-check sentence must carry its own drop-down styling")

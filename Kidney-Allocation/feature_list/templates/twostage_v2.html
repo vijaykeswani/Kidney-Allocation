@@ -38,7 +38,14 @@
 
 .ts-badge.none { background: var(--surface); color: var(--text-muted); }
 
-.ts-fdesc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 8px; }
+.ts-expl { position: relative; display: flex; justify-content: center; margin: 6px 0 10px; }
+.ts-expl-btn { display: inline-flex; align-items: center; gap: 8px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--patient-a); background: var(--patient-a-soft); border: none; border-radius: 10px; padding: 8px 14px; cursor: pointer; }
+.ts-expl-btn:hover { filter: brightness(.97); }
+.ts-expl-i { width: 18px; height: 18px; border: 1.5px solid currentColor; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-style: italic; font-family: Georgia, serif; }
+.ts-expl-tip { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); width: min(420px, 94%); background: #1e2433; color: #fff; border-radius: 14px; padding: 14px 18px; font-size: 15.5px; line-height: 1.55; box-shadow: 0 10px 30px rgba(15,23,42,.28); opacity: 0; visibility: hidden; transition: opacity .12s; z-index: 5; text-align: left; }
+.ts-expl-tip b { color: #6ee7b7; font-size: 13.5px; font-weight: 700; }
+.ts-expl-tip::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -8px; border: 8px solid transparent; border-top-color: #1e2433; }
+.ts-expl.open .ts-expl-tip, .ts-expl:hover .ts-expl-tip, .ts-expl:focus-within .ts-expl-tip { opacity: 1; visibility: visible; }
 
 
 .stripchart { width: 100%; height: auto; display: block; margin: 6px 0 4px; }
@@ -207,7 +214,7 @@ body.final-mode .ts-feat-item:not(.active) { opacity: .6; }
 
 /* ── strength slider ── */
 /* strength slider: track and thumb are styled explicitly so the 1 / 2 / 3 labels sit at the thumb's exact positions */
-.ts-slider-wrap { position: relative; width: 270px; max-width: 100%; margin: 0 26px; --thumb: 18px; }
+.ts-slider-wrap { position: relative; flex: 1 1 300px; max-width: 420px; margin: 0 26px 0 14px; --thumb: 18px; }
 .ts-strength-slider { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 22px; margin: 0; background: transparent; cursor: pointer; }
 .ts-strength-slider:disabled { cursor: default; opacity: .6; }
 .ts-strength-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px;
@@ -216,9 +223,16 @@ body.final-mode .ts-feat-item:not(.active) { opacity: .6; }
 .ts-strength-slider::-moz-range-track { height: 6px; border-radius: 3px; background: var(--surface-alt); }
 .ts-strength-slider::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
 .ts-strength-slider::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border-radius: 50%; background: #fff; border: 2px solid var(--accent); box-shadow: 0 1px 3px rgba(15,23,42,.3); }
-.ts-ticks { position: relative; height: 34px; margin-top: 2px; font-size: 12px; color: var(--text-secondary); }
-.ts-ticks span { position: absolute; top: 0; left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; line-height: 1.25; white-space: nowrap; }
-.ts-ticks small { font-size: 10.5px; color: var(--text-muted); }
+.ts-ticks { position: relative; height: 46px; margin-top: 6px; }
+.ts-tick { position: absolute; top: 0; left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--f)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.25; white-space: nowrap; background: none; border: none; padding: 2px 6px; border-radius: 8px; font-family: inherit; font-size: 15px; color: var(--text-muted); cursor: pointer; }
+.ts-tick small { font-size: 12.5px; color: var(--text-muted); }
+.ts-tick:hover:not(:disabled) { color: var(--text); }
+.ts-tick:disabled { cursor: default; }
+.ts-tick.active { color: var(--accent-hover); font-weight: 700; background: var(--accent-soft); }
+.ts-tick.active small { color: var(--accent-hover); font-weight: 600; }
+.ts-strength-row { align-items: flex-start; }
+.ts-strength-row .lab { padding-top: 2px; }
+.ts-strength-row .ts-strength-val { padding-top: 2px; }
 .ts-agg-card { display: flex; align-items: center; gap: 16px; }
 .ts-agg-text { flex: 1; }
 .ts-agg-ico { flex-shrink: 0; display: block; }
@@ -238,14 +252,16 @@ body.final-mode .ts-feat-item:not(.active) { opacity: .6; }
 .ts-ov-row { grid-template-columns: 215px 1fr 150px; }
 /* shape buttons: always shown, a bit smaller */
 .ts-shape-row { flex-direction: column; align-items: stretch; gap: 6px; }
-.ts-shape-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.ts-shape-btns .ts-btn.has-ico { padding: 5px 9px; font-size: 12px; min-height: 0; gap: 2px; }
-.ts-shape-btns .ts-shape-ico { width: 30px; height: 12px; }
+.ts-shape-btns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 560px) { .ts-shape-btns { grid-template-columns: 1fr 1fr; } }
+.ts-shape-btns .ts-btn.has-ico { padding: 8px 6px; font-size: 13px; min-height: 0; gap: 4px; flex-direction: column; align-items: center; justify-content: center; white-space: normal; text-align: center; line-height: 1.25; }
+.ts-shape-btns .ts-shape-ico { width: 44px; height: 18px; }
 /* Step 1 as a list of factors */
 .ts-feat-list { position: static; gap: 8px; }
 .ts-acc-item { border: 1px solid var(--border); border-radius: 12px; background: #fff; overflow: hidden; }
 .ts-acc-item.open { border-color: #bfdbfe; box-shadow: 0 1px 6px rgba(37,99,235,.10); }
-.ts-acc-head { width: 100%; display: grid; grid-template-columns: 215px 1fr 118px 128px; gap: 12px; align-items: center; padding: 12px 16px; background: none; border: none; cursor: pointer; font-family: inherit; font-size: 14.5px; color: var(--text); text-align: left; }
+
+.ts-acc-head { width: 100%; display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 12px 16px; background: none; border: none; cursor: pointer; font-family: inherit; font-size: 14.5px; color: var(--text); text-align: left; }
 .ts-acc-head:hover { background: var(--surface); }
 .ts-acc-name { display: flex; align-items: baseline; gap: 8px; font-weight: 600; line-height: 1.35; }
 .ts-acc-arrow { color: var(--text-muted); font-size: 12px; transition: transform .15s; display: inline-block; }
@@ -256,11 +272,14 @@ body.final-mode .ts-feat-item:not(.active) { opacity: .6; }
 .ts-wf-bar.favor { left: 50%; background: var(--patient-a); }
 .ts-wf-bar.against { right: 50%; background: var(--patient-b); }
 .ts-wf-tick { position: absolute; left: calc(50% - 3px); top: 2px; width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); }
-.ts-acc-note { font-size: 12.5px; color: var(--text-muted); text-align: right; white-space: nowrap; }
+.ts-acc-note { font-size: 13px; color: var(--text-muted); text-align: left; white-space: nowrap; }
 .ts-acc-note.favor { color: var(--patient-a); font-weight: 600; }
 .ts-acc-note.against { color: var(--patient-b); font-weight: 600; }
+.ts-acc-name { flex-wrap: wrap; row-gap: 2px; column-gap: 12px; }
+.ts-acc-btn { font-size: 13px; font-weight: 600; color: var(--text); background: #fff; border: 1.5px solid var(--border-strong); border-radius: 8px; padding: 6px 12px; white-space: nowrap; }
+.ts-acc-head:hover .ts-acc-btn { border-color: var(--accent); color: var(--accent-hover); background: var(--accent-soft); }
+.ts-rv.todo { background: var(--surface-alt); color: var(--text-secondary); border: none; font-weight: 500; }
 .ts-rv { justify-self: end; font-size: 11.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
-.ts-rv.todo { background: #fff7ed; color: #9a3412; border: 1.5px solid #fdba74; }
 .ts-rv.flagged { background: #f1f5f9; color: #475569; }
 .ts-rv.approved { background: var(--patient-a-soft); color: var(--patient-a); }
 .ts-rv.modified { background: var(--accent-soft); color: var(--accent-hover); }
@@ -270,13 +289,15 @@ body.final-mode .ts-feat-item:not(.active) { opacity: .6; }
 .ts-rv-state { font-size: 13.5px; font-weight: 600; }
 .ts-rv-state.approved { color: var(--patient-a); }
 .ts-rv-state.modified { color: var(--accent-hover); }
-.ts-change-hint { font-size: 13px; font-weight: 600; color: var(--text-secondary); margin: 2px 0 10px; }
+.ts-change-hint { font-size: 16px; font-weight: 700; color: var(--accent-hover, #1e40af); background: var(--accent-soft, #eff6ff); border-left: 4px solid var(--accent, #2563eb); border-radius: 6px; padding: 9px 14px; margin: 4px 0 14px; }
+.ts-change-hint::before { content: '\270E'; margin-right: 8px; }
 .ts-preview-cap { font-size: 12px; color: var(--text-muted); margin: -2px 0 6px; visibility: hidden; }
 .ts-preview-cap.on { visibility: visible; }
 .ts-preview-cap .dots { display: inline-block; width: 26px; border-top: 2px dashed var(--text-muted); vertical-align: middle; margin-right: 8px; }
 .ts-acc-body svg.ts-linechart { max-width: 460px; display: block; margin: 0 auto; }
-.ts-slider-hint { font-size: 12.5px; color: var(--text-muted); margin: -4px 0 10px; }
-@media (max-width: 760px) { .ts-acc-head { grid-template-columns: 1fr 92px; } .ts-wf, .ts-acc-note { display: none; } }
+.ts-slider-hint { font-size: 14px; font-weight: 500; color: var(--text); background: var(--surface, #f8fafc); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin: 4px 0 12px; }
+.ts-slider-hint::before { content: '\2194'; font-weight: 700; color: var(--accent, #2563eb); margin-right: 8px; }
+@media (max-width: 760px) { .ts-acc-head { grid-template-columns: 1fr auto; row-gap: 6px; } .ts-rv { grid-column: 1; grid-row: 2; justify-self: start; } .ts-acc-btn { grid-column: 2; grid-row: 1 / span 2; } }
 
 /* ── Next factor button — always blue ─────────────────────────────── */
 #ts-feat-next { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -297,50 +318,59 @@ body.final-mode .ts-feat-item:not(.active) { opacity: .6; }
 .fp-actions-right { display: flex; align-items: center; gap: 10px; }
 .ts-acc-head { cursor: pointer; }
 </style>
+<style>body[data-step]:not([data-step="3"]) #ts-summary-wrap { display: none; }   /* the plain-words summary belongs to Step 3; the final page has no step, so it shows there */</style>
 {% endblock %}
 {% block content %}
 {% from "_study_ui.html" import page_header, match_panel, step, summary_card, actions, rating, lock_in, final_continue, stepper, screen, step_nav, guide_offer %}
 
-{% if not final_mode %}<div id="ts-intro">{{ page_header(past_scenarios_json | length) }}</div>{% else %}{{ match_panel() }}{% endif %}
+{% include "_case_overlay.html" %}
+{% include "_study_flow.html" %}
+
+<div class="ts-layout" id="ts-layout">
+{% if not final_mode %}<aside class="ts-side" id="ts-side" aria-label="Navigation" hidden><div class="ts-side-label">Navigation</div>{{ stepper() }}</aside>{% endif %}
+<div class="ts-col">
+{% if not final_mode %}<div id="ts-intro">{{ page_header(past_scenarios_json | length) }}</div>{% else %}<div hidden>{{ match_panel() }}</div>{% endif %}
 
 {% if not final_mode %}
-<div id="ts-intro-continue-wrap" class="study-ui" style="margin-top:24px;">
+<div id="ts-intro-continue-wrap" class="study-ui" style="margin-top:24px; display:none;">
   <button class="btn btn-primary" id="ts-intro-continue" type="button">Continue →</button>
 </div>
 {% endif %}
 
-{% include "_case_overlay.html" %}
-{% include "_study_flow.html" %}
-
 <div id="ts-main-content" {% if not final_mode %}hidden{% endif %}>
-{% if not final_mode %}{{ stepper() }}
-{{ guide_offer() }}{% endif %}
+{% if not final_mode %}{{ guide_offer() }}{% endif %}
 
-{% call screen(1, "Step 1. Approve or modify which factors matter, and by how much", "ts-step1-preview") %}
+{% call screen(1, "Step 1. Approve or modify which factors matter, and by how much", None, guide=not final_mode) %}
   <div class="ts-step-sub">
-    {% if not final_mode %}<b>Click each factor below to open and review it.</b> You will see how the model thinks you consider it. Change its settings so the model better reflects how you make your judgments. When you are done with a factor, tell us whether it matches how you decide — or, if it doesn’t and these options can’t fix it, say so. You need to review every factor.{% else %}Click on a factor to see how the model treats it.{% endif %}
+    {% if not final_mode %}<p style="margin:0 0 10px;">Based on your previous judgments, here is how the AI thinks you evaluate each individual feature of the patients when making your judgment about who should get the kidney.</p>
+    <p style="margin:0 0 10px;">Click “Review or Edit” next to each factor below to review how the AI thinks you approach that feature. Change the settings, if needed, to make the model better reflect how you make your own judgments.</p>
+    <p style="margin:0;"><b>You must review every factor.</b> After doing so, indicate at the bottom whether you think what is shown matches how you make your judgments, or alternatively, if it doesn’t and you think it is impossible to fix it given the provided options. You may go back and change your answers if you need to.</p>{% else %}Click on a factor to see how the model treats it.{% endif %}
   </div>
   <div class="ts-legend" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-    <span><b class="up">↑ Rise</b> = favors the patient &nbsp;·&nbsp; <b class="down">↓ Fall</b> = counts against them &nbsp;·&nbsp; flat = no difference</span>
-    {% if not final_mode %}<button class="btn-feat-help" id="btn-feat-help" type="button"><span class="btn-feat-help-icon">?</span> How this works</button>{% endif %}
+    <span><b class="up">↑ Rise</b> = favors the patient &nbsp;·&nbsp; <b class="down">↓ Fall</b> = counts against them &nbsp;·&nbsp; flat = no impact on judgment</span>
   </div>
-  {% if not final_mode %}<div class="ts-review-progress" id="ts-review-progress"><div class="ts-rp-track"><i id="ts-rp-fill"></i></div><span id="ts-rp-text"></span></div>{% endif %}
   <div class="ts-feat-list" id="ts-feat-list"></div>
 {% endcall %}
 
-{% call screen(2, "Step 2. Approve or modify how to consider those factors together", "ts-step2-preview") %}
+{% call screen(2, "Step 2. Approve or modify how to consider those factors together", "ts-step2-preview", guide=not final_mode) %}
   <div class="ts-step-sub">
     {% if not final_mode %}Pick the approach that best matches how you make a final call when multiple factors point different ways.{% endif %}
   </div>
   <div id="ts-agg"></div>
 {% endcall %}
 
-<div id="ts-summary-wrap">{{ summary_card() }}</div>
+{% if not final_mode %}
+{% call screen(3, "Step 3. See what the AI gets right", None, guide=True) %}
+  <div class="ts-step-sub">Here is how your model does on the {{ past_scenarios_json | length }} cases you already answered, and what it would predict for new cases you design yourself. Use these to decide whether to change the model further. To change anything, go back to Step 1 or Step 2.</div>
+{{ match_panel() }}
+{% endcall %}
+{% endif %}
+
+<div id="ts-summary-wrap">{{ summary_card(not final_mode) }}</div>
 
 {% if not final_mode %}
-{{ match_panel() }}
 
-{% call screen(3, "Step 3. Rate your model and lock it in") %}
+{% call screen(4, "Step 4. Rate your model and lock it in", None, guide=True) %}
 {{ actions(has_override) }}
 {{ rating() }}
 {{ lock_in() }}
@@ -352,6 +382,8 @@ body.final-mode .ts-feat-item:not(.active) { opacity: .6; }
 {% endif %}
 
 </div><!-- end #ts-main-content -->
+</div><!-- end .ts-col -->
+</div><!-- end .ts-layout -->
 
 <!-- A factor opens in an overlay (same idea as "See how your model performs") -->
 <div class="fp-backdrop" id="fp-backdrop">
@@ -375,7 +407,7 @@ body.final-mode .ts-feat-item:not(.active) { opacity: .6; }
 <div id="spotlight-cut"></div>
 <div id="spotlight-backdrop"></div>
 <div id="spotlight-tooltip" role="dialog" aria-modal="true" aria-labelledby="spotlight-title">
-  <div class="tutorial-step-count" id="spotlight-step-count">Step 1 of 7</div>
+  <div class="tutorial-step-count" id="spotlight-step-count">1 of 7</div>
   <div class="tutorial-title" id="spotlight-title">Title</div>
   <div class="tutorial-body" id="spotlight-body">Body</div>
   <div class="tutorial-actions">
@@ -411,7 +443,7 @@ body.final-mode .ts-feat-item:not(.active) { opacity: .6; }
 .tutorial-dots { display:flex; gap:6px; }
 .tutorial-dot { width:7px; height:7px; border-radius:50%; background:#e2e8f0; }
 .tutorial-dot.on { background:#2563eb; }
-/* ? How this works button */
+/* ? Interface guide button */
 .btn-feat-help {
   height:30px; padding:0 12px; border-radius:8px; border:1.5px solid #bfdbfe;
   background:#eff6ff; color:#1d4ed8; font-size:13px; font-weight:600;
@@ -574,10 +606,12 @@ function softRefresh(key) {
   if (chart) chart.innerHTML = chartHTML(key, tsGhost, null);
   var d = document.getElementById('ts-desc-' + key); if (d) d.textContent = featureSentence(key);
   var v = document.getElementById('ts-sval-' + key); if (v) v.textContent = Number(st.matters).toFixed(1);
+  document.querySelectorAll('[data-tick][data-key="' + key + '"]').forEach(function(b) {
+    b.classList.toggle('active', Math.abs(st.matters - parseFloat(b.getAttribute('data-tick'))) < 0.05);
+  });
   document.querySelectorAll('[data-str][data-key="' + key + '"]').forEach(function(b) {
     b.classList.toggle('active', Math.abs(st.matters - parseFloat(b.getAttribute('data-str'))) < 0.05);
   });
-  var dl = document.getElementById('ts-delta-' + key); if (dl) dl.innerHTML = deltaHTML(key);
   renderSummary();
   if (typeof renderStepPreviews === 'function') renderStepPreviews();
   updateAccHeads();
@@ -805,13 +839,34 @@ function endPreview(b) {
   var cap = document.getElementById('ts-preview-cap-' + key); if (cap) cap.classList.remove('on');
 }
 
+// "What does this graph mean in words?": the plain-language reading of the graph, in a small pop-over under it.
+// Shown only on hover or keyboard focus (a tap toggles it on touch screens).
+var tsTipOpen = {}, tsTipSeen = false;
+try { tsTipSeen = sessionStorage.getItem('ts_tip_seen_' + STUDY_USER) === '1'; } catch (e) {}
+function graphWordsHTML(key) {
+  if (tsTipOpen[key] === undefined) tsTipOpen[key] = false;   // shown on hover / keyboard focus; a tap toggles it on touch screens
+  return '<div class="ts-expl' + (tsTipOpen[key] ? ' open' : '') + '" id="ts-expl-' + key + '">'
+    + '<div class="ts-expl-tip" id="ts-tip-' + key + '" role="tooltip"><b>The AI\u2019s best guess based on your previous judgments:</b> <span id="ts-desc-' + key + '">' + esc(featureSentence(key)) + '</span></div>'
+    + '<button type="button" class="ts-expl-btn" data-expl="' + key + '" aria-describedby="ts-tip-' + key + '" aria-expanded="' + (tsTipOpen[key] ? 'true' : 'false') + '"><span class="ts-expl-i">i</span> What does this graph mean in words?</button></div>';
+}
+function wireExplain(host) {
+  host.querySelectorAll('[data-expl]').forEach(function(b) {
+    b.addEventListener('click', function() {
+      var k = b.getAttribute('data-expl'), box = document.getElementById('ts-expl-' + k);
+      if (window.matchMedia && matchMedia('(hover: hover)').matches) return;   // with a mouse it is hover-only
+      tsTipOpen[k] = !tsTipOpen[k]; box.classList.toggle('open', tsTipOpen[k]); b.setAttribute('aria-expanded', tsTipOpen[k] ? 'true' : 'false');
+      if (typeof logEvent === 'function') logEvent('graph_words_toggled', {factor: k, open: tsTipOpen[k]});
+    });
+  });
+}
+
 function featureSentence(key) {
   var st = model.features[key], r = FEATURE_RANGES[key];
   if (st.matters === 0) return "You don't take " + noun(key) + " into account.";
   var side = st.dir === 'favor' ? "in a patient's favor" : "against a patient";
   var s;
   if (st.mode === 'anyvsnone') {
-    s = (st.cutoff <= (valuesOf(key) ? valuesOf(key)[1] : r.min + 1))
+    s = ((valuesOf(key) ? valuesOf(key)[0] : r.min) <= 0 && st.cutoff <= (valuesOf(key) ? valuesOf(key)[1] : r.min + 1))   // "any" only where the lowest level is none (0): for life years the lowest level is 5, so a cutoff of 10 is a real threshold
       ? ("Having any " + noun(key) + " at all counts " + side + ".")
       : ("Reaching " + fmt(key, st.cutoff) + " or more " + noun(key) + " counts " + side + ", while less makes no difference.");
   } else if (st.mode === 'first') {
@@ -976,7 +1031,7 @@ function clauseHTML(key) {
   var side = st.dir === 'favor' ? '<b class="favor">in a patient\u2019s favor</b>' : '<b class="against">against a patient</b>';
   var s;
   if (st.mode === 'anyvsnone') {
-    s = (st.cutoff <= (valuesOf(key) ? valuesOf(key)[1] : r.min + 1))
+    s = ((valuesOf(key) ? valuesOf(key)[0] : r.min) <= 0 && st.cutoff <= (valuesOf(key) ? valuesOf(key)[1] : r.min + 1))   // "any" only where the lowest level is none (0): for life years the lowest level is 5, so a cutoff of 10 is a real threshold
       ? ('having any ' + esc(n) + ' at all works ' + side)
       : ('once it reaches ' + esc(String(fmt(key, st.cutoff))) + ' or more, ' + esc(n) + ' works ' + side + ', and below that it makes no difference');
   } else {
@@ -1083,12 +1138,12 @@ function weightNote(key) {
 function reviewTag(key) {
   if (FINAL_MODE) return '<span></span>';
   var r = StudyReview.get(key);
-  return r === 'approved' ? '<span class="ts-rv approved">\u2713 Matches</span>' : r === 'modified' ? '<span class="ts-rv modified">Modified</span>' : r === 'flagged' ? '<span class="ts-rv flagged">Doesn\u2019t fit</span>' : '<span class="ts-rv todo">Click to review \u2192</span>';
+  return r === 'approved' ? '<span class="ts-rv approved">\u2713 Matches</span>' : r === 'modified' ? '<span class="ts-rv modified">Modified</span>' : r === 'seen' ? '<span class="ts-rv approved">\u2713 Reviewed</span>' : r === 'flagged' ? '<span class="ts-rv flagged">Doesn\u2019t fit</span>' : '<span class="ts-rv todo">Not reviewed</span>';
 }
 function accHeadHTML(f) {
   var st = model.features[f.key];
-  return '<span class="ts-acc-name"><span class="ts-acc-arrow">\u25b8</span><span>' + labelHTML(f) + '</span></span>' + weightFigure(f.key)
-    + '<span class="ts-acc-note ' + (st.matters === 0 ? 'none' : st.dir) + '">' + weightNote(f.key) + '</span>' + reviewTag(f.key);
+  return '<span class="ts-acc-name"><span>' + labelHTML(f) + '</span><span class="ts-acc-note ' + (st.matters === 0 || false ? 'none' : st.dir) + '">' + weightNote(f.key) + '</span></span>'
+    + reviewTag(f.key) + '<span class="ts-acc-btn">' + (FINAL_MODE ? 'View' : 'Review or Edit') + ' \u2197</span>';
 }
 function updateAccHeads() {      // refresh the rows in place (used while a slider is dragged, so the open panel isn't rebuilt)
   FEATURES_DATA.forEach(function(f) {
@@ -1148,9 +1203,9 @@ function renderFeatures() {
   var badgeCls = st.matters === 0 ? 'none' : st.dir;
   var badgeTxt = st.matters === 0 ? "Doesn't matter" : (st.dir === 'favor' ? '\u2191 Helps them' : '\u2193 Counts against a patient');
   var html = '<div class="ts-badge ' + badgeCls + '">' + badgeTxt + '</div>';
-  html += '<div class="ts-fdesc" id="ts-desc-' + f.key + '" style="margin-top:10px;">' + esc(featureSentence(f.key)) + '</div>';
   var ghostNow = (tsGhost && tsGhost.key === f.key) ? tsGhost : null;
   html += '<div id="ts-chart-' + f.key + '">' + drawLine(f.key, ghostNow, null) + '</div>';
+  html += graphWordsHTML(f.key);
   if (!FINAL_MODE) html += '<div class="ts-preview-cap" id="ts-preview-cap-' + f.key + '"><span class="dots"></span>Pressing the button you are hovering over would make this change</div>'
     + '<hr class="ts-divider"><div class="ts-change-hint">Here\u2019s where you can make changes:</div>';
 
@@ -1165,25 +1220,19 @@ function renderFeatures() {
       + btn('mode', f.key, 'anyvsnone', 'Only past a point', st.mode === 'anyvsnone', shapeIcon(f.key, st, 'anyvsnone'))
       + btn('mode', f.key, 'first', 'First counts most', st.mode === 'first', shapeIcon(f.key, st, 'first'))
         + btn('mode', f.key, 'last', 'Last counts most', st.mode === 'last', shapeIcon(f.key, st, 'last'))
-      + btn('mode', f.key, 'steady', 'Every bit counts the same', st.mode === 'steady', shapeIcon(f.key, st, 'steady'))
+      + btn('mode', f.key, 'steady', 'Every bit the same', st.mode === 'steady', shapeIcon(f.key, st, 'steady'))
       + '</div></div>';
     if (st.mode === 'anyvsnone') {
       html += '<div class="ts-row"><span class="lab">Cutoff</span>' + cutoffControl(f.key, st) + '</div>';
     }
-    html += '<div class="ts-row"><span class="lab">How strongly</span><div class="ts-btns">'
-      + btn('str', f.key, '1', 'a little', Math.abs(st.matters - 1) < 0.05)
-      + btn('str', f.key, '2', 'somewhat', Math.abs(st.matters - 2) < 0.05)
-      + btn('str', f.key, '3', 'a lot', Math.abs(st.matters - 3) < 0.05)
-      + btn('str', f.key, '4', 'a great deal', Math.abs(st.matters - 4) < 0.05)
-      + '</div></div>';
-    html += '<div class="ts-row ts-strength-slider-row"><div class="ts-slider-wrap">'
-      + '<input type="range" class="ts-strength-slider" min="1" max="4" step="0.1" value="' + st.matters + '" data-key="' + f.key + '" style="--f:' + ((st.matters - 1) / 3).toFixed(3) + '"' + (FINAL_MODE ? ' disabled' : '') + '>'
-      + '<div class="ts-ticks"><span style="--f:0">1<small>a little</small></span><span style="--f:0.333">2<small>somewhat</small></span><span style="--f:0.667">3<small>a lot</small></span><span style="--f:1">4<small>a great deal</small></span></div></div>'
-      + '<span class="ts-strength-val">strength <b id="ts-sval-' + f.key + '">' + st.matters.toFixed(1) + '</b> of 4</span></div>'
-      + (FINAL_MODE ? '' : '<div class="ts-slider-hint">Use the slider for more detailed values between the numbers.</div>');
+    html += '<div class="ts-row ts-strength-row"><span class="lab">How strongly</span><div class="ts-slider-wrap">'
+      + '<input type="range" class="ts-strength-slider" min="1" max="4" step="0.1" value="' + st.matters + '" data-key="' + f.key + '" style="--f:' + ((st.matters - 1) / 3).toFixed(3) + '" aria-label="How strongly"' + (FINAL_MODE ? ' disabled' : '') + '>'
+      + '<div class="ts-ticks">' + [[1, 'a little', 0], [2, 'somewhat', 0.333], [3, 'a lot', 0.667], [4, 'a great deal', 1]].map(function(t) {
+          return '<button type="button" class="ts-tick' + (Math.abs(st.matters - t[0]) < 0.05 ? ' active' : '') + '" data-tick="' + t[0] + '" data-key="' + f.key + '" style="--f:' + t[2] + '"' + (FINAL_MODE ? ' disabled' : '') + '>' + t[0] + '<small>' + t[1] + '</small></button>';
+        }).join('') + '</div></div>'
+      + '<span class="ts-strength-val">strength <b id="ts-sval-' + f.key + '">' + st.matters.toFixed(1) + '</b> of 4</span></div>';
   }
 
-  if (!FINAL_MODE) html += '<div class="ts-delta" id="ts-delta-' + f.key + '">' + deltaHTML(f.key) + '</div>';
 
   if (!FINAL_MODE) {
     html += '<hr class="ts-divider">';
@@ -1208,9 +1257,10 @@ function renderFeatures() {
   host.appendChild(nav);
   function goTo(k) { tsSelectedFeature = list[k].key; tsGhost = null; tsDelta = null; refresh(); var hb = document.getElementById('ts-features'); if (hb) hb.scrollTop = 0; }
   var prevBtn = document.getElementById('ts-feat-prev'), nextBtn = document.getElementById('ts-feat-next');
-  if (prevBtn) prevBtn.addEventListener('click', function() { goTo(idx - 1); });
-  if (nextBtn) nextBtn.addEventListener('click', function() { goTo(idx + 1); });
-  document.getElementById('ts-feat-done').addEventListener('click', closeFactorOverlay);
+  if (prevBtn) prevBtn.addEventListener('click', function() { StudyReview.seen(f.key); goTo(idx - 1); });
+  if (nextBtn) nextBtn.addEventListener('click', function() { StudyReview.seen(f.key); goTo(idx + 1); });
+  document.getElementById('ts-feat-done').addEventListener('click', function() { StudyReview.seen(f.key); closeFactorOverlay(); });
+  wireExplain(host);
 
   if (!FINAL_MODE) {
     host.querySelectorAll('[data-dir]').forEach(function(b) {
@@ -1228,6 +1278,12 @@ function renderFeatures() {
     host.querySelectorAll('[data-str]').forEach(function(b) {
       b.addEventListener('click', function() {
         var m = parseInt(b.getAttribute('data-str'), 10);
+        applyEdit(b.getAttribute('data-key'), function(s) { s.matters = m; });
+      });
+    });
+    host.querySelectorAll('[data-tick]').forEach(function(b) {
+      b.addEventListener('click', function() {
+        var m = parseInt(b.getAttribute('data-tick'), 10);
         applyEdit(b.getAttribute('data-key'), function(s) { s.matters = m; });
       });
     });
@@ -1348,9 +1404,6 @@ function renderAgg() {
     }
     host.appendChild(el);
   });
-  var dl = document.createElement('div');
-  dl.className = 'ts-delta'; dl.id = 'ts-delta-__agg'; dl.innerHTML = deltaHTML('__agg');
-  host.appendChild(dl);
 }
 
 function refresh() {
@@ -1374,8 +1427,6 @@ function renderStepPreviews() {
   var on = FEATURES_DATA.filter(function(f) { return model.features[f.key].matters > 0; }).length;
   var off = FEATURES_DATA.length - on;
   var onNames = orderedFeatures().filter(function(f) { return model.features[f.key].matters > 0; }).map(flabel);
-  var p1 = onNames.length ? 'You currently take into account ' + joinNames(onNames) + '.' : 'You currently take no factors into account.';
-  document.getElementById('ts-step1-preview').textContent = p1;
 
   var aggLabel = model.aggregation === 'tally' ? 'count how many factors favor each patient'
     : model.aggregation === 'prominent' ? 'let the most important factor decide'
@@ -1413,10 +1464,10 @@ tsSelectedFeature = null;      // every factor starts collapsed: the list shows 
 refresh();
 StudyStepper.init({
   final: FINAL_MODE, finalScreens: [1, 2], storageKey: 'ts_step_' + STUDY_USER,
-  steps: [{label: 'Factors'}, {label: 'Combining', nextTitle: 'how the factors combine'}, {label: 'Rate & lock in', nextTitle: 'rate and lock in'}],
+  steps: [{label: 'Weigh each factor'}, {label: 'Combine them', nextTitle: 'combine them'}, {label: 'See predictions', nextTitle: 'see predictions'}, {label: 'Rate & lock in', nextTitle: 'rate and lock in'}],
   canEnter: function() { return StudyReview.done(); },                 // Step 2 and 3 open once every factor has been reviewed
   blockedNote: function() { return 'Review all ' + FEATURES_DATA.length + ' factors to continue (' + StudyReview.count() + ' of ' + FEATURES_DATA.length + ' done).'; },
-  teasers: {1: 'Next, in Step 2, you will choose how these factors are combined.', 2: 'Next, in Step 3, you will rate how well this matches your thinking and lock in your model.'}
+  teasers: {1: 'Next, in Step 2, you will choose how these factors are combined.', 2: 'Next, in Step 3, you will see how well the model predicts your earlier answers.', 3: 'Next, in Step 4, you will rate how well this matches your thinking and lock in your model.'}
 });
 
 // ── Spotlight tutorial ────────────────────────────────────────────
@@ -1425,8 +1476,8 @@ var TUTORIAL_MODE = {{ tutorial_mode | tojson }};
 
 var TUTORIAL_STEPS = [
   {
-    title: 'Three steps',
-    body:  'There are three steps, shown at the top: 1 Factors, 2 Combining, 3 Rate & lock in. ' +
+    title: 'Four steps',
+    body:  'There are four steps, shown at the top: 1 Weigh each factor, 2 Combine them, 3 See predictions, 4 Rate & lock in. ' +
            'Use “Next” and “Back” at the bottom to move between them.',
     target: '#ts-stepper', screen: 1
   },
@@ -1457,25 +1508,31 @@ var TUTORIAL_STEPS = [
   },
   {
     title: 'See how your model performs',
-    body:  'On every step, this card shows how many of your 20 answers the model matches. ' +
+    body:  'This card shows how many of your answers the model matches. ' +
            'Click it to see each case, or to try out your own.',
-    target: '#ts-match-panel', screen: 1
+    target: '#ts-match-panel', screen: 3
   },
   {
-    title: 'Step 2 — how factors combine',
+    title: 'The rule the model inferred',
+    body:  'This is the model\u2019s best estimate of how you decide, written out as sentences. Read it, question it, and go back to Step 1 or Step 2 to change anything that doesn\u2019t match.',
+    target: '#ts-summary-text', screen: 3
+  },
+
+  {
+    title: 'How factors combine',
     body:  '“Balance all the factors” — each factor tips a single scale. “Count how many” — each factor gets one vote. ' +
            '“The most important decides” — only the top factor matters.',
     target: '#ts-agg', screen: 2
   },
   {
-    title: 'Step 3 — rate and lock in',
+    title: 'Rate and lock in',
     body:  'Rate how well the model matches your thinking, then lock it in. ' +
            'You can also “Apply changes” to save your edits and see the new match count.',
-    target: '#ts-score-row', screen: 3
+    target: '#ts-score-row', screen: 4
   }
 ];
 
-var _tutorialStep = 0, _tutStartScreen = 1;
+var _tutorialStep = 0, _tutStartScreen = 1, _tutSteps = TUTORIAL_STEPS;     // the guide shows only what belongs to the page you are on
 var _tutorialOpenedAt = null;
 
 function _isTutorialVisible(el) {
@@ -1504,18 +1561,18 @@ function _positionTooltip(el) {
 }
 function _updateSpotlightPositions() {
   if (!document.getElementById('spotlight-tooltip').classList.contains('visible')) return;
-  var s = TUTORIAL_STEPS[_tutorialStep];
+  var s = _tutSteps[_tutorialStep];
   var el = s && s.target ? document.querySelector(s.target) : null;
   _positionSpotlight(el); _positionTooltip(el);
 }
 function renderTutorialStep() {
-  var s = TUTORIAL_STEPS[_tutorialStep], total = TUTORIAL_STEPS.length;
-  document.getElementById('spotlight-step-count').textContent = 'Step ' + (_tutorialStep + 1) + ' of ' + total;
+  var s = _tutSteps[_tutorialStep], total = _tutSteps.length;
+  document.getElementById('spotlight-step-count').textContent = (_tutorialStep + 1) + ' of ' + total;
   document.getElementById('spotlight-title').textContent = s.title;
   document.getElementById('spotlight-body').textContent  = s.body;
   document.getElementById('spotlight-next').textContent  = _tutorialStep === total - 1 ? 'Got it' : 'Next';
   var dots = document.getElementById('spotlight-dots'); dots.innerHTML = '';
-  TUTORIAL_STEPS.forEach(function(_, i) {
+  _tutSteps.forEach(function(_, i) {
     var d = document.createElement('span');
     d.className = 'tutorial-dot' + (i === _tutorialStep ? ' on' : '');
     dots.appendChild(d);
@@ -1532,6 +1589,8 @@ function openTutorial(via) {
   _tutorialStep = 0; _tutorialOpenedAt = Date.now();
   StudyGuide.viewed();
   _tutStartScreen = FINAL_MODE ? 1 : StudyStepper.current();
+  _tutSteps = FINAL_MODE ? TUTORIAL_STEPS : TUTORIAL_STEPS.filter(function(t) { return t.screen === _tutStartScreen; });
+  if (!_tutSteps.length) _tutSteps = TUTORIAL_STEPS;
   document.getElementById('spotlight-backdrop').classList.add('visible');
   document.getElementById('spotlight-tooltip').classList.add('visible');
   renderTutorialStep();
@@ -1553,7 +1612,7 @@ function startTutorial() {
   if (TUTORIAL_MODE === 'full' || TUTORIAL_MODE === 'reminder') StudyGuide.offer(TUTORIAL_MODE, function() { openTutorial('offer'); });
 }
 document.getElementById('spotlight-next').addEventListener('click', function() {
-  if (_tutorialStep < TUTORIAL_STEPS.length - 1) { _tutorialStep++; renderTutorialStep(); }
+  if (_tutorialStep < _tutSteps.length - 1) { _tutorialStep++; renderTutorialStep(); }
   else { closeTutorial('finished'); }
 });
 document.getElementById('spotlight-skip').addEventListener('click', function() { closeTutorial('skipped'); });
@@ -1562,8 +1621,7 @@ document.addEventListener('keydown', function(e) {
     closeTutorial('escape');
 });
 (function() {
-  var bh = document.getElementById('btn-feat-help');
-  if (bh) bh.addEventListener('click', function() { openTutorial('help_button'); });
+  document.querySelectorAll('.js-guide-open').forEach(function(bh) { bh.addEventListener('click', function() { openTutorial('help_button'); }); });
   var nu = document.getElementById('tutorial-nudge-open');
   if (nu) nu.addEventListener('click', function() {
     document.getElementById('tutorial-nudge').classList.remove('visible'); openTutorial('reminder');
@@ -1571,9 +1629,19 @@ document.addEventListener('keydown', function(e) {
 })();
 window.addEventListener('scroll', _updateSpotlightPositions, {passive: true});
 if (!FINAL_MODE) {
+  var nx = document.getElementById('ts-intro-next');          // the intro is split in two so it isn't one wall of text: "Next" reveals the second half and the Continue button
+  if (nx) nx.addEventListener('click', function() {
+    document.getElementById('ts-intro-p1').hidden = true;
+    document.getElementById('ts-intro-p2').hidden = false;
+    document.getElementById('ts-intro-continue-wrap').style.display = '';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
   document.getElementById('ts-intro-continue').addEventListener('click', function() {
     document.getElementById('ts-intro-continue-wrap').style.display = 'none';
+    ['ts-intro-p1', 'ts-intro-p2'].forEach(function(i) { var d = document.getElementById(i); if (d) d.hidden = true; });   // the long explanation was for the screen before; the model page keeps just the heading
     document.getElementById('ts-main-content').removeAttribute('hidden');
+    var side = document.getElementById('ts-side'), lay = document.getElementById('ts-layout');       // the steps appear in a pane on the left, so the page gets a little wider
+    if (side) { side.hidden = false; lay.classList.add('ts-started'); document.body.classList.add('ts-has-side'); }
     startTutorial();
   });
 }

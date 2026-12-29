@@ -23,12 +23,17 @@ c = a.app.test_client()
 
 # ---------------- consent page ----------------
 html = c.get("/").data.decode()
-for needle in ("Key Information", "Purpose", "Procedures", "Voluntariness", "Confidentiality", "Risks and benefits",
-               "allocation of medical resources", "answer questions about scenarios involving the use of AI",
-               "approximately 20-30 minutes or less", "closing your Internet browser window",
-               "De-identified information collected in this study", "There are no\n  benefits", "press “Next” to continue"):
-    check(needle.replace("\n  ", " ") in re.sub(r"\s+", " ", html) or needle in html, f"consent page is missing: {needle!r}")
-check("Keswani" not in html and "Vijay" not in html and "IIT Delhi" not in html, "consent page must not name the researcher or the institute (for now)")
+flat_c = re.sub(r"\s+", " ", html)
+for needle in ("Key Information", "Purpose", "Procedures", "Voluntariness", "Confidentiality", "Risks and benefits", "Compensation", "Your questions",
+               "conducted by researchers at Duke University", "aim to help humans make these types of decisions",
+               "approximately 30 minutes or less", "closing your Internet browser window",
+               "Prolific only provides the study team with information about your Prolific screening questions",
+               "may be made public or used for future research purposes", "$6.00 USD",
+               "https://researcher-help.prolific.com/en/article/fb63bb", "https://researcher-help.prolific.com/en/article/e32607",
+               "Jana Schaich Borg at", "js524@duke.edu", "campusirb@duke.edu", "919-684-3030 referencing protocol 2017-1344",
+               "press “Next” to continue"):
+    check(needle in flat_c, f"consent page is missing: {needle!r}")
+check("IIT Delhi" not in html, "consent page must not name the wrong institution")
 check('type="checkbox"' not in html, "consent is given by pressing Next: no checkboxes")
 check(re.search(r">\s*Next", html) is not None, "consent button should say Next")
 r = c.post("/consent", data={})
@@ -37,9 +42,11 @@ check(r.status_code == 302 and "/intro" in r.headers["Location"], "pressing Next
 # ---------------- intro page ----------------
 html = c.get("/intro?model=twostage_v2").data.decode()
 flat = re.sub(r"\s+", " ", html)
-for needle in ("moral dilemma", "far more patients waiting for a kidney than there are kidneys available",
-               "You will see pairs of patients who each need a kidney transplant and choose who you think should receive it. A simple AI model — a computer program trained on your choices — will attempt to capture the pattern in your responses to predict your future choices.",
-               "You will start with 20 pairs", "two choices", "Choose Patient A", "Choose Patient B", "I am ready to start"):
+for needle in ("The task: who should receive a kidney?", "Why these decisions need to be made", "You are being asked to weigh in",
+               "How you will train the AI system that predicts your vote", "more patients waiting for kidney transplants than there are kidneys available",
+               "You will begin by making 20 judgments", "Patient A will always appear on the left", "Choose carefully and what comes next",
+               "once you make your choice you will not be able to modify it", "Respond to an additional 10 prompts", "Answer some short surveys",
+               "Click the button below when you are ready to begin.", "Choose Patient A", "Choose Patient B", "I am ready to start"):
     check(needle in flat, f"intro page is missing: {needle!r}")
 check("<details" not in html, "nothing on the intro page may be collapsed")
 for k in features.FEATURE_KEYS:

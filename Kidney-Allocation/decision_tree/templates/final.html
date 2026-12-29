@@ -43,22 +43,6 @@ details.case .tag.agree { color:var(--a); } details.case .tag.disagree { color:v
   {% endif %}
 </div>
 
-<div class="holdout-panel">
-  <div class="holdout-num">{{ n_matches }}</div>
-  <div>
-    <div class="holdout-line">
-      {% if arm == 'control' %}The AI model we trained on your first answers{% else %}Your locked-in model{% endif %}
-      correctly predicted {{ n_matches }} of your {{ n_total }} new choices.
-    </div>
-    <div class="holdout-sub">
-      {% if edited %}
-        {% if baseline_matches != n_matches %}Before your edits it would have predicted {{ baseline_matches }} of {{ n_total }}.
-        {% else %}Your edits didn&rsquo;t change how many it predicted.{% endif %}
-      {% else %}Open any case below to see the two patients and what the model predicted.{% endif %}
-    </div>
-  </div>
-</div>
-
 <div class="case-chips">
   {% for c in cases %}<div class="case-chip {{ 'agree' if c.match else 'disagree' }}">{{ c.n }}</div>{% endfor %}
 </div>
